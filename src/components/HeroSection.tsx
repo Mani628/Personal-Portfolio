@@ -37,14 +37,14 @@ interface PortraitVariant {
 
 const ANIME_PRIMARY_PORTRAIT: PortraitVariant = {
   id: 'anime-headphones',
-  src: '/assets/aistudio/image_b90eacde.png',
+  src: `${import.meta.env.BASE_URL}assets/aistudio/image_b90eacde.png`,
   alt: `${PROFILE.name} anime portrait`,
   cropClass: 'object-center scale-[1.04]',
 };
 
 const REAL_ORIGINAL_PORTRAIT: PortraitVariant = {
   id: 'real-portrait',
-  src: '/assets/aistudio/portrait-sandstone-courtyard_7c29b7a0.jpg',
+  src: `${import.meta.env.BASE_URL}assets/aistudio/portrait-sandstone-courtyard_7c29b7a0.jpg`,
   alt: `${PROFILE.name} original portrait`,
   cropClass: 'object-[50%_42%]',
 };

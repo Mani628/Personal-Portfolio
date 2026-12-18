@@ -4,11 +4,11 @@ Personal engineering portfolio for **K Mani Balan** ([GitHub @Mani628](https://g
 
 ## Features
 
-- **Dual Light / Dark Scenic Hero**: WebGL2 animated lakeside pavilion (Light) and twilight lantern-lake sanctuary (Dark) backdrops with floating particles and reduced-motion fallbacks.
+- **Light-First Dual Scenic Hero**: Opens on a crisp white canvas with the sunlit lakeside pavilion backdrop, and toggles cleanly to the twilight lantern-lake sanctuary in Dark Mode via WebGL2 shaders and 2D Canvas particles.
 - **Bidirectional View Transitions**: Expanding liquid-river wipe from Light to Dark and reverse receding reveal from Dark to Light.
-- **Interactive Hero Portrait & Preloader**: Animated word-by-word preloader curtain, replayable via navbar identity, and an interactive orbital rim flash revealing the original courtyard portrait.
-- **Engineering Showcases & Live Visuals**: Interactive project breakdowns, architecture modals, keyboard-accessible `Cmd/Ctrl + K` command palette, embedded resume PDF inspector, and contact modal.
-- **Spring-Physics Dock & Acoustic Feedback**: Magnification dock with optional, toggleable Web Audio chimes.
+- **Interactive Hero Portrait & Preloader**: Word-by-word preloader curtain (replayable via navbar identity) and an interactive orbital rim flash revealing the original courtyard portrait.
+- **Engineering Showcases & Live Visuals**: Interactive project breakdowns, architecture modals, `Cmd/Ctrl + K` command palette, embedded resume PDF inspector, and contact modal.
+- **Spring-Physics Dock & Acoustic Feedback**: Magnification dock with optional Web Audio chimes.
 
 ## Tech Stack
 
@@ -20,7 +20,10 @@ Personal engineering portfolio for **K Mani Balan** ([GitHub @Mani628](https://g
 
 ```text
 .
+├── .github/workflows/
+│   └── deploy-pages.yml          # Auto-deploy workflow for GitHub Pages
 ├── public/
+│   ├── favicon.ico
 │   └── assets/aistudio/          # Hero portraits & resume PDF
 ├── src/
 │   ├── assets/images/            # Light & dark hero backdrop artwork
@@ -34,7 +37,9 @@ Personal engineering portfolio for **K Mani Balan** ([GitHub @Mani628](https://g
 │   └── main.tsx                  # React entry point
 ├── Dockerfile                    # Production Node build + Nginx image
 ├── docker-compose.yml            # Single-command container runner on port 3000
+├── netlify.toml                  # Free *.netlify.app deploy configuration
 ├── nginx.conf                    # Static asset caching & SPA fallback rules
+├── vercel.json                   # Free *.vercel.app deploy configuration
 ├── package.json
 ├── tsconfig.json
 └── vite.config.ts
@@ -59,13 +64,20 @@ npm run build
 npm run preview
 ```
 
-### Docker
+## Deploy to Free Non-AI-Studio Domains
 
-```bash
-docker compose up -d --build
-```
+Once pushed to GitHub (`https://github.com/Mani628`), you can deploy the static site on any free custom domain provider:
 
-The containerized app serves at [http://localhost:3000](http://localhost:3000). On Windows, `./run-portfolio.ps1` automatically uses Docker when available or falls back to local Node.js.
+1. **GitHub Pages (`https://mani628.github.io`)**
+   - Create a repo named `Mani628.github.io` (or any project repo) on GitHub.
+   - Push to `main`, then enable **Settings -> Pages -> Source: GitHub Actions**.
+   - The included `.github/workflows/deploy-pages.yml` builds and publishes automatically.
+2. **Vercel (`https://k-mani-balan.vercel.app`)**
+   - Import the GitHub repo at [vercel.com/new](https://vercel.com/new) — `vercel.json` is preconfigured.
+3. **Netlify (`https://k-mani-balan.netlify.app`)**
+   - Import the GitHub repo at [app.netlify.com](https://app.netlify.com) — `netlify.toml` is preconfigured.
+4. **Cloudflare Pages (`https://k-mani-balan.pages.dev`)**
+   - Connect the GitHub repo with build command `npm run build` and output directory `dist`.
 
 ## Author
 

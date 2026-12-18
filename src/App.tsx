@@ -81,7 +81,7 @@ export default function App() {
     if (typeof document !== 'undefined') {
       return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     }
-    return 'dark';
+    return 'light';
   });
 
   const [soundEnabled, setSoundEnabledState] = useState<boolean>(getSoundEnabled);
@@ -107,11 +107,12 @@ export default function App() {
 
   // Preload scenic anime backdrops and hero portrait variants so transitions never flash blank
   useEffect(() => {
+    const base = import.meta.env.BASE_URL;
     const preloadUrls = [
       lightBannerImg,
       darkBannerImg,
-      '/assets/aistudio/portrait-sandstone-courtyard_7c29b7a0.jpg',
-      '/assets/aistudio/image_b90eacde.png',
+      `${base}assets/aistudio/portrait-sandstone-courtyard_7c29b7a0.jpg`,
+      `${base}assets/aistudio/image_b90eacde.png`,
     ];
     preloadUrls.forEach((url) => {
       const img = new Image();
@@ -131,7 +132,7 @@ export default function App() {
       document.documentElement.classList.remove('dark');
     }
     try {
-      localStorage.setItem('portfolio-theme', next);
+      localStorage.setItem('portfolio-theme-v2', next);
     } catch {
       // Ignore storage restrictions
     }

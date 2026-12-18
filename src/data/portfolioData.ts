@@ -62,7 +62,7 @@ export const PROFILE = {
   phone: '+91 63615 09514',
   phoneRaw: '+916361509514',
   linkedin: 'https://www.linkedin.com/in/k-mani-balan-5970a919b',
-  resumePath: '/assets/aistudio/K_Mani_Balan_Backend_Engineer_Resume_7ea595a9.pdf',
+  resumePath: `${import.meta.env.BASE_URL}assets/aistudio/K_Mani_Balan_Backend_Engineer_Resume_7ea595a9.pdf`,
   summary:
     'AI & Backend Engineer specializing in production-grade LLM applications, Hybrid RAG systems, FastAPI microservices, agent orchestration, vector databases, and low-latency AI inference for scalable intelligent platforms.',
   metrics: [

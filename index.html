@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" />
     <title>K Mani Balan — AI &amp; Backend Engineer</title>
     <meta
       name="description"
@@ -24,19 +25,19 @@
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('portfolio-theme');
-          if (stored === 'light') {
-            document.documentElement.classList.remove('dark');
-          } else {
+          var stored = localStorage.getItem('portfolio-theme-v2');
+          if (stored === 'dark') {
             document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
           }
         } catch (e) {
-          document.documentElement.classList.add('dark');
+          document.documentElement.classList.remove('dark');
         }
       })();
     </script>
   </head>
-  <body class="bg-zinc-50 text-zinc-900 dark:bg-[#09090B] dark:text-zinc-100 antialiased selection:bg-blue-600/20 selection:text-blue-600 dark:selection:bg-blue-500/30 dark:selection:text-blue-300">
+  <body class="bg-white text-zinc-900 dark:bg-[#09090B] dark:text-zinc-100 antialiased selection:bg-blue-600/20 selection:text-blue-600 dark:selection:bg-blue-500/30 dark:selection:text-blue-300">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
