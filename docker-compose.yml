@@ -1,0 +1,9 @@
+services:
+  portfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: k-mani-balan-portfolio
+    ports:
+      - "3000:80"
+    restart: unless-stopped
