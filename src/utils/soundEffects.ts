@@ -369,3 +369,312 @@ export function playLightningSwitchSound(variantIndex: number): void {
   }
 }
 
+const CUBE_SNAP_FREQS = [392.0, 440.0, 493.88, 523.25, 587.33];
+
+export function playCubeTwistSound(step = 0): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    const freq = CUBE_SNAP_FREQS[Math.abs(step) % CUBE_SNAP_FREQS.length];
+    playCalmNote(ctx, out, freq, now, 0.085, 0.065, 0.004, 2.5, 0.12);
+  } catch {
+    // Fail silently
+  }
+}
+
+export function playCubeSolvedSound(): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    playCalmNote(ctx, out, 523.25, now, 0.24, 0.07, 0.008, 2.0, 0.12);
+    playCalmNote(ctx, out, 659.25, now + 0.055, 0.28, 0.075, 0.008, 2.0, 0.12);
+    playCalmNote(ctx, out, 783.99, now + 0.11, 0.36, 0.08, 0.01, 2.0, 0.14);
+  } catch {
+    // Fail silently
+  }
+}
+
+export function playCubeBurstSound(): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      playCalmNote(ctx, out, freq, now + i * 0.028, 0.26, 0.065, 0.005, 2.2, 0.14);
+    });
+  } catch {
+    // Fail silently
+  }
+}
+
+// --- Cinematic 3D Chess Intro Audio (100% procedural Web Audio) ---
+function playWoodMarbleThock(
+  ctx: AudioContext,
+  out: AudioNode,
+  startTime: number,
+  bodyFreq = 195,
+  clickGain = 0.24,
+  bodyGain = 0.28
+): void {
+  // Woody/marble body knock
+  const osc = ctx.createOscillator();
+  const env = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(bodyFreq, startTime);
+  osc.frequency.exponentialRampToValueAtTime(bodyFreq * 0.42, startTime + 0.065);
+  env.gain.setValueAtTime(0.0001, startTime);
+  env.gain.linearRampToValueAtTime(bodyGain, startTime + 0.004);
+  env.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.085);
+  osc.connect(env);
+  env.connect(out);
+  osc.start(startTime);
+  osc.stop(startTime + 0.095);
+
+  // Short crisp stone/boxwood contact transient
+  const sampleCount = Math.floor(ctx.sampleRate * 0.028);
+  const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < sampleCount; i++) {
+    const decay = Math.exp(-i / (sampleCount * 0.26));
+    data[i] = (Math.random() * 2 - 1) * decay;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1150, startTime);
+  bp.Q.setValueAtTime(1.8, startTime);
+  const nGain = ctx.createGain();
+  nGain.gain.setValueAtTime(clickGain, startTime);
+  nGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.028);
+  src.connect(bp);
+  bp.connect(nGain);
+  nGain.connect(out);
+  src.start(startTime);
+}
+
+export function playChessMoveSound(isKnight = false, stepIndex = 0): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    const pitchJitter = 1 + ((stepIndex % 3) - 1) * 0.045;
+    playWoodMarbleThock(ctx, out, now, 198 * pitchJitter, 0.24, 0.26);
+    if (isKnight) {
+      playWoodMarbleThock(ctx, out, now + 0.042, 245 * pitchJitter, 0.12, 0.14);
+    }
+    // Subtle tension chime rising with move tempo
+    const tensionNotes = [293.66, 329.63, 349.23, 392.0, 440.0, 493.88];
+    const tone = tensionNotes[stepIndex % tensionNotes.length];
+    playCalmNote(ctx, out, tone, now + 0.01, 0.26, 0.055, 0.008, 1.5, 0.08);
+  } catch {
+    // Fail silently
+  }
+}
+
+export function playChessCaptureSound(): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    playWoodMarbleThock(ctx, out, now, 162, 0.34, 0.36);
+    playWoodMarbleThock(ctx, out, now + 0.055, 290, 0.18, 0.16);
+    playWoodMarbleThock(ctx, out, now + 0.14, 240, 0.11, 0.1);
+  } catch {
+    // Fail silently
+  }
+}
+
+export function playKingToppleSound(): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    playWoodMarbleThock(ctx, out, now, 145, 0.26, 0.32);
+    playWoodMarbleThock(ctx, out, now + 0.135, 192, 0.13, 0.16);
+  } catch {
+    // Fail silently
+  }
+}
+
+export function playChessCheckmateSound(): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    // Deep cinematic sub-bass impact boom
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(108, now);
+    sub.frequency.exponentialRampToValueAtTime(42, now + 0.95);
+    subGain.gain.setValueAtTime(0.0001, now);
+    subGain.gain.linearRampToValueAtTime(0.42, now + 0.018);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+    sub.connect(subGain);
+    subGain.connect(out);
+    sub.start(now);
+    sub.stop(now + 1.4);
+
+    // Capture impact layered right on top
+    playWoodMarbleThock(ctx, out, now, 152, 0.36, 0.38);
+
+    // Majestic warm D-major9 victory chord blooming slowly
+    const chord = [146.83, 220.0, 293.66, 369.99, 440.0, 587.33];
+    chord.forEach((freq, idx) => {
+      playCalmNote(
+        ctx,
+        out,
+        freq,
+        now + 0.16 + idx * 0.055,
+        1.65,
+        idx < 2 ? 0.11 : 0.075,
+        0.045,
+        2.0,
+        0.12
+      );
+    });
+  } catch {
+    // Fail silently
+  }
+}
+
+export function playSwordDrawSound(): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    // Metallic rising "shing" shimmer
+    const sampleCount = Math.floor(ctx.sampleRate * 0.42);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      const u = i / sampleCount;
+      data[i] = (Math.random() * 2 - 1) * Math.sin(u * Math.PI);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1600, now);
+    bp.frequency.exponentialRampToValueAtTime(5200, now + 0.36);
+    bp.Q.setValueAtTime(8.5, now);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.22, now + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(out);
+    src.start(now);
+
+    // Blade ring harmonics
+    playCalmNote(ctx, out, 1760, now + 0.06, 0.55, 0.055, 0.015, 2.75, 0.22);
+    playCalmNote(ctx, out, 2349, now + 0.1, 0.48, 0.04, 0.02, 2.0, 0.14);
+  } catch {
+    // Fail silently
+  }
+}
+
+export function playSwordSlashCleaveSound(): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    // Heavy sub-bass cinematic trailer drop
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(132, now);
+    sub.frequency.exponentialRampToValueAtTime(36, now + 1.05);
+    subGain.gain.setValueAtTime(0.0001, now);
+    subGain.gain.linearRampToValueAtTime(0.48, now + 0.012);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+    sub.connect(subGain);
+    subGain.connect(out);
+    sub.start(now);
+    sub.stop(now + 1.4);
+
+    // Piercing metallic blade strike + stone shatter crack
+    const sampleCount = Math.floor(ctx.sampleRate * 0.32);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleCount * 0.18));
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(900, now);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.32, now);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+    src.connect(hp);
+    hp.connect(ng);
+    ng.connect(out);
+    src.start(now);
+
+    // Shattering debris micro-clacks
+    for (let k = 0; k < 5; k++) {
+      playWoodMarbleThock(ctx, out, now + 0.05 + k * 0.055, 220 + k * 65, 0.14, 0.12);
+    }
+
+    // Ringing steel clang
+    playCalmNote(ctx, out, 1046.5, now, 0.9, 0.085, 0.004, 2.756, 0.3);
+    playCalmNote(ctx, out, 1480.0, now + 0.01, 0.85, 0.065, 0.005, 1.98, 0.25);
+
+    // Heroic triumph chord bloom right underneath
+    [146.83, 220.0, 293.66, 369.99, 587.33].forEach((freq, idx) => {
+      playCalmNote(ctx, out, freq, now + 0.12 + idx * 0.04, 1.75, idx < 2 ? 0.11 : 0.075, 0.035, 2.0, 0.12);
+    });
+  } catch {
+    // Fail silently
+  }
+}
+
+export function playTitleSlashSound(): void {
+  if (!isEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng) return;
+  const { ctx, out } = eng;
+
+  try {
+    const now = ctx.currentTime;
+    playCalmNote(ctx, out, 587.33, now, 0.72, 0.09, 0.015, 2.0, 0.15);
+    playCalmNote(ctx, out, 880.0, now + 0.04, 0.86, 0.075, 0.018, 2.0, 0.12);
+  } catch {
+    // Fail silently
+  }
+}
+

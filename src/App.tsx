@@ -15,6 +15,8 @@ import { ContactModal } from './components/ContactModal';
 import { ResumeModal } from './components/ResumeModal';
 import { MagnifyingDock } from './components/MagnifyingDock';
 import { PreloaderIntro } from './components/PreloaderIntro';
+import { ThreeDLabPreview } from './components/ThreeDLabPreview';
+import { CinematicChessIntro } from './components/CinematicChessIntro';
 import {
   getSoundEnabled,
   playScrollTick,
@@ -49,7 +51,8 @@ function buildRiverClipKeyframes(
   for (let s = 0; s <= steps; s++) {
     const t = s / steps;
     const u = direction === 'expand' ? t : 1 - t;
-    const baseR = u * maxR * (direction === 'expand' ? 1.32 : 1.04);
+    const rawR = u * maxR * 1.04;
+    const baseR = direction === 'expand' ? Math.max(2, rawR) : rawR;
     const bell = Math.sin(t * Math.PI);
     const coords: string[] = [];
 
@@ -60,8 +63,8 @@ function buildRiverClipKeyframes(
         Math.sin(a * 3 + u * 8.5) * 0.14 +
         Math.cos(a * 5 - u * 6.0) * 0.08 +
         Math.sin(a * 2 + u * 4.2) * 0.10;
-      const directionalBias = direction === 'expand' ? 0.22 * align : -0.16 * align;
-      const r = Math.max(0, baseR * (1 + bell * (meander + directionalBias)));
+      const directionalBias = direction === 'expand' ? 0.16 * align : -0.16 * align;
+      const r = Math.max(direction === 'expand' ? 2 : 0, baseR * (1 + bell * (meander + directionalBias)));
       const px = (x + Math.cos(a) * r).toFixed(1);
       const py = (y + Math.sin(a) * r).toFixed(1);
       coords.push(`${px}px ${py}px`);
@@ -179,6 +182,8 @@ export default function App() {
     if (riverTimerRef.current !== null) window.clearTimeout(riverTimerRef.current);
     riverTimerRef.current = window.setTimeout(() => {
       const rootEl = document.documentElement;
+      rootEl.style.setProperty('--vt-x', `${x}px`);
+      rootEl.style.setProperty('--vt-y', `${y}px`);
       rootEl.classList.remove('theme-to-light', 'theme-to-dark');
       rootEl.classList.add(next === 'dark' ? 'theme-to-dark' : 'theme-to-light');
 
@@ -190,6 +195,8 @@ export default function App() {
 
       const safetyReset = window.setTimeout(() => {
         rootEl.classList.remove('theme-to-light', 'theme-to-dark');
+        rootEl.style.removeProperty('--vt-x');
+        rootEl.style.removeProperty('--vt-y');
         isTransitioningRef.current = false;
       }, 2200);
 
@@ -219,6 +226,8 @@ export default function App() {
       Promise.resolve(transition.finished).finally(() => {
         window.clearTimeout(safetyReset);
         rootEl.classList.remove('theme-to-light', 'theme-to-dark');
+        rootEl.style.removeProperty('--vt-x');
+        rootEl.style.removeProperty('--vt-y');
         isTransitioningRef.current = false;
       });
     }, 240);
@@ -284,6 +293,29 @@ export default function App() {
     setIntroDone(false);
     setIntroKey((k) => k + 1);
   };
+
+  const previewMode =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('preview')
+      : null;
+
+  if (previewMode === '3d') {
+    return (
+      <ThreeDLabPreview
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
+  }
+
+  if (previewMode === 'intro' || previewMode === 'chess') {
+    return (
+      <CinematicChessIntro
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
+  }
 
   return (
     <div className="relative min-h-screen bg-white text-zinc-900 dark:bg-[#09090B] dark:text-zinc-100">

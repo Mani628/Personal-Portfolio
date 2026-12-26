@@ -15,6 +15,7 @@ import { ArchitecturalFrame } from './ArchitecturalFrame';
 import { LiveAnimeWaterfall } from './LiveAnimeWaterfall';
 import { WebGLAnimeBackdrop } from './WebGLAnimeBackdrop';
 import { EncryptedText } from './EncryptedText';
+import { RubiksCube3D } from './RubiksCube3D';
 import { playLightningSwitchSound } from '../utils/soundEffects';
 import lightBannerImg from '../assets/images/anime_sunlit_pavilion_garden_light_1797491382793.jpg';
 import darkBannerImg from '../assets/images/anime_twilight_lantern_lake_dark_1797490745942.jpg';
@@ -264,9 +265,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {PROFILE.location}
         </div>
 
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl lg:text-[56px] lg:leading-[1.04] dark:text-zinc-50 text-balance">
-          {PROFILE.name}
-        </h1>
+        <div className="mt-2 inline-flex items-center justify-center gap-2 sm:gap-3">
+          <h1 className="font-display text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl lg:text-[56px] lg:leading-[1.04] dark:text-zinc-50 text-balance">
+            {PROFILE.name}
+          </h1>
+          <RubiksCube3D
+            theme={theme}
+            className="h-14 w-14 sm:h-16 sm:w-16 lg:h-[72px] lg:w-[72px]"
+          />
+        </div>
 
         <p className="mt-2 font-editorial text-2xl italic tracking-normal text-blue-600 sm:text-[28px] dark:text-blue-400">
           <EncryptedText

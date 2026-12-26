@@ -20,8 +20,6 @@ Personal engineering portfolio for **K Mani Balan** ([GitHub @Mani628](https://g
 
 ```text
 .
-├── .github/workflows/
-│   └── deploy-pages.yml          # Auto-deploy workflow for GitHub Pages
 ├── public/
 │   ├── favicon.ico
 │   └── assets/aistudio/          # Hero portraits & resume PDF
@@ -68,16 +66,14 @@ npm run preview
 
 Once pushed to GitHub (`https://github.com/Mani628`), you can deploy the static site on any free custom domain provider:
 
-1. **GitHub Pages (`https://mani628.github.io`)**
-   - Create a repo named `Mani628.github.io` (or any project repo) on GitHub.
-   - Push to `main`, then enable **Settings -> Pages -> Source: GitHub Actions**.
-   - The included `.github/workflows/deploy-pages.yml` builds and publishes automatically.
-2. **Vercel (`https://k-mani-balan.vercel.app`)**
+1. **Vercel (`https://k-mani-balan.vercel.app`)**
    - Import the GitHub repo at [vercel.com/new](https://vercel.com/new) — `vercel.json` is preconfigured.
-3. **Netlify (`https://k-mani-balan.netlify.app`)**
+2. **Netlify (`https://k-mani-balan.netlify.app`)**
    - Import the GitHub repo at [app.netlify.com](https://app.netlify.com) — `netlify.toml` is preconfigured.
-4. **Cloudflare Pages (`https://k-mani-balan.pages.dev`)**
+3. **Cloudflare Pages (`https://k-mani-balan.pages.dev`)**
    - Connect the GitHub repo with build command `npm run build` and output directory `dist`.
+4. **GitHub Pages (`https://mani628.github.io`)**
+   - Run `npm run build` and publish the `dist/` output via GitHub Pages (or add a Vite workflow in the GitHub repo **Actions** tab).
 
 ## Author
 

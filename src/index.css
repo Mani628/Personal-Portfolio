@@ -138,6 +138,10 @@ html.theme-to-dark::view-transition-new(root) {
   z-index: 9999;
 }
 
+html.theme-to-dark::view-transition-new(root) {
+  clip-path: circle(2px at var(--vt-x, 50%) var(--vt-y, 25%));
+}
+
 /* Dark -> Light recedes from opposite edge back into click origin */
 html.theme-to-light::view-transition-old(root) {
   z-index: 9999;
